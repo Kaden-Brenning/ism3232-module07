@@ -22,3 +22,27 @@ def test_approve_changes_the_pickup_once(tmp_path):
     assert database.find_order(db_file, "B401")["status"] == "ordered"
     assert database.approve_request(db_file, 1) == "Request 1 is already approved."
     assert database.waiting_requests(db_file) == []
+
+
+def test_status_report_counts_orders(tmp_path):
+    db_file = make_db(tmp_path)
+    report = database.status_report(db_file)
+    assert report == [
+        {"status": "cancelled", "orders": 1},
+        {"status": "ordered", "orders": 2},
+        {"status": "picked up", "orders": 1},
+        {"status": "ready for pickup", "orders": 1},
+    ]
+
+
+def test_restock(tmp_path):
+    db_file = make_db(tmp_path)
+    database.restock(db_file, "Intro to Accounting", 15)
+    assert database.find_textbook(db_file, "Intro to Accounting")["stock"] == 15
+
+
+def test_restock_only_changes_one(tmp_path):
+    db_file = make_db(tmp_path)
+    database.restock(db_file, "Business Statistics", 10)
+    assert database.find_textbook(db_file, "Business Statistics")["stock"] == 10
+    assert database.find_textbook(db_file, "Intro to Accounting")["stock"] == 4
