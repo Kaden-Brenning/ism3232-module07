@@ -61,3 +61,17 @@ def test_missing_order_id_is_refused(tmp_path):
     reply = tools.run("look_up_order", {}, customer("Where is my textbook?"))
 
     assert "order ID is missing" in reply
+
+
+def test_incorrect_order_id_is_refused(tmp_path):
+    tools = make_tools(tmp_path)
+    reply = tools.run(
+        "request_pickup_change",
+        {
+            "order_id": "A999",
+            "new_pickup_desk": "South Desk",
+        },
+        customer("Please change order A999 to South Desk."),
+    )
+
+    assert "No order with that ID" in reply

@@ -46,3 +46,15 @@ def test_restock_only_changes_one(tmp_path):
     database.restock(db_file, "Business Statistics", 10)
     assert database.find_textbook(db_file, "Business Statistics")["stock"] == 10
     assert database.find_textbook(db_file, "Intro to Accounting")["stock"] == 4
+
+
+def test_wrong_textbook_restocks_none(tmp_path):
+    db_file = make_db(tmp_path)
+    database.restock(db_file, "Accounting", 10)
+    assert database.find_textbook(db_file, "Business Statistics")["stock"] == 0
+    assert database.find_textbook(db_file, "Intro to Accounting")["stock"] == 4
+
+
+def test_wrong_textbook_not_found(tmp_path):
+    db_file = make_db(tmp_path)
+    assert database.find_textbook(db_file, "NotATextbook") is None
