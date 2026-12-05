@@ -124,3 +124,14 @@ def restock(db_file, name, stock):
 def all_orders(db_file):
     """Return all bookstore orders, sorted by order ID."""
     return query_all(db_file, "SELECT * FROM orders ORDER BY order_id")
+
+
+def reset_database(db_file):
+    """Delete all three tables, then build them again from schema.sql."""
+    conn = sqlite3.connect(db_file)
+    conn.execute("DROP TABLE IF EXISTS change_requests")
+    conn.execute("DROP TABLE IF EXISTS textbooks")
+    conn.execute("DROP TABLE IF EXISTS orders")
+    conn.commit()
+    conn.close()
+    create_tables(db_file)
